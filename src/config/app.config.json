@@ -1,0 +1,139 @@
+{
+  "app": {
+    "name": "Mizan Pharma",
+    "subtitle": "Pharmacy Management System",
+    "version": "v1.0",
+    "path": "C:\\MizanPharma\\",
+    "logo": "mizan-logo.jpeg"
+  },
+  "theme": {
+    "mode": "light"
+  },
+  "pharmacy": {
+    "code": "PH-001",
+    "country": "مصر",
+    "name": "صيدلية ميزان",
+    "phone": "01000000000",
+    "date": ""
+  },
+  "customerService": {
+    "label": "خدمة العملاء",
+    "telegram": "@MizanPharma_Support",
+    "phones": ["01000000000", "01100000000"]
+  },
+  "header": {
+    "rightTitle": "صيدلية ميزان",
+    "rightIcon": "Building2",
+    "leftTitle": "Mizan Pharma",
+    "leftSubtitle": "نظام إدارة الصيدليات"
+  },
+  "infoBar": {
+    "loginLabel": "سجل دخولك",
+    "loginAction": "login"
+  },
+  "topMenus": [
+    { "id": "file", "label": "ملف", "visible": true },
+    { "id": "pharmacy", "label": "الصيدلية", "visible": true },
+    { "id": "subscription", "label": "الاشتراك", "visible": true },
+    { "id": "appearance", "label": "المظهر", "visible": true },
+    { "id": "sales", "label": "مبيعات", "visible": true },
+    { "id": "linking", "label": "الربط", "visible": true },
+    { "id": "purchases", "label": "مشتريات", "visible": true },
+    { "id": "customers", "label": "عملاء", "visible": true },
+    { "id": "suppliers", "label": "موردين", "visible": true },
+    { "id": "shortages", "label": "نواقص", "visible": true },
+    { "id": "finance", "label": "ماليات", "visible": true },
+    { "id": "drugs", "label": "أدوية", "visible": true },
+    { "id": "reports", "label": "تقارير", "visible": true },
+    { "id": "printing", "label": "الطباعة", "visible": true },
+    { "id": "extras", "label": "إضافات", "visible": true },
+    { "id": "settings", "label": "إعدادات", "visible": true },
+    { "id": "languages", "label": "Languages", "visible": true },
+    { "id": "internet", "label": "إنترنت", "visible": true },
+    { "id": "support", "label": "الدعم", "visible": true },
+    { "id": "chain", "label": "السلسلة", "visible": true },
+    { "id": "help", "label": "مساعدة", "visible": true }
+  ],
+  "grid": [
+    {
+      "id": "sales",
+      "label": "المبيعات",
+      "icon": "ShoppingCart",
+      "gradient": "linear-gradient(135deg, #059669 0%, #0d9488 55%, #0f766e 100%)",
+      "action": "pos.sales",
+      "visible": true
+    },
+    {
+      "id": "purchases",
+      "label": "المشتريات",
+      "icon": "PackagePlus",
+      "gradient": "linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #4338ca 100%)",
+      "action": "purchases.invoice",
+      "visible": true
+    },
+    {
+      "id": "login",
+      "label": "سجل دخولك",
+      "icon": "LogIn",
+      "gradient": "linear-gradient(135deg, #7c3aed 0%, #9333ea 55%, #a21caf 100%)",
+      "action": "auth.login",
+      "visible": true
+    },
+    {
+      "id": "attendance",
+      "label": "حضور وانصراف",
+      "icon": "Clock3",
+      "gradient": "linear-gradient(135deg, #d97706 0%, #f59e0b 55%, #ea580c 100%)",
+      "action": "shift.attendance",
+      "visible": true
+    },
+    {
+      "id": "shift-handover",
+      "label": "تسليم الشيفت",
+      "icon": "ArrowLeftRight",
+      "gradient": "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #0891b2 100%)",
+      "action": "shift.handover",
+      "visible": true
+    },
+    {
+      "id": "day-close",
+      "label": "تقفيل اليوم",
+      "icon": "CalendarCheck2",
+      "gradient": "linear-gradient(135deg, #e11d48 0%, #f43f5e 55%, #be123c 100%)",
+      "action": "shift.dayClose",
+      "visible": true
+    },
+    {
+      "id": "drugs",
+      "label": "الأدوية",
+      "icon": "Pill",
+      "gradient": "linear-gradient(135deg, #0d9488 0%, #14b8a6 55%, #047857 100%)",
+      "action": "items.catalog",
+      "visible": true
+    },
+    {
+      "id": "shortages",
+      "label": "النواقص",
+      "icon": "TriangleAlert",
+      "gradient": "linear-gradient(135deg, #ea580c 0%, #f97316 55%, #d97706 100%)",
+      "action": "inventory.shortages",
+      "visible": true
+    },
+    {
+      "id": "cancel",
+      "label": "إلغاء الأمر",
+      "icon": "CircleX",
+      "gradient": "linear-gradient(135deg, #475569 0%, #64748b 55%, #334155 100%)",
+      "action": "app.cancel",
+      "visible": true
+    }
+  ],
+  "footer": {
+    "serviceTitle": "خدمة العملاء والدعم الفني",
+    "pathTitle": "مسار التشغيل"
+  },
+  "statusBar": {
+    "connectedLabel": "متصل بالخادم",
+    "connectedLabelEn": "Connected"
+  }
+}
