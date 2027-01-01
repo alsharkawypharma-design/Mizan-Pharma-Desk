@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Keyboard, PauseCircle, PlayCircle, Search, Trash2, X } from 'lucide-react';
 import type { ItemSummary } from '../../shared/items';
-import type { SaleCartLine, SaleQuoteResult } from '../../shared/sales';
+import { moveSearchHighlight, resolveBarcodeEnterAction, type SaleCartLine, type SaleQuoteResult } from '../../shared/sales';
 import { formatMinorStock, formatPiasters } from '../../shared/units';
 
 interface Props {
@@ -51,6 +51,7 @@ export function SalesWorkspace({ onClose }: Props) {
 
   const searchRef = useRef<HTMLInputElement>(null);
   const quantityRef = useRef<HTMLInputElement>(null);
+  const searchTokenRef = useRef(0);
 
   const focusSearch = useCallback(() => {
     setSelected(null);
@@ -70,6 +71,12 @@ export function SalesWorkspace({ onClose }: Props) {
     saveHeld(held);
   }, [held]);
 
+  const fetchResults = useCallback((trimmed: string): Promise<ItemSummary[]> => {
+    return (window.mizanItems?.search(trimmed, 'all', false) ?? Promise.resolve({ items: [] }))
+      .then((res) => res.items.slice(0, 8))
+      .catch(() => []);
+  }, []);
+
   // بحث فوري أثناء الكتابة (باركود/اسم/مادة/سعر/كود)
   useEffect(() => {
     const trimmed = query.trim();
@@ -78,20 +85,19 @@ export function SalesWorkspace({ onClose }: Props) {
       return;
     }
     let active = true;
+    const token = ++searchTokenRef.current;
     const timer = window.setTimeout(() => {
-      void window.mizanItems?.search(trimmed, 'all', false).then((res) => {
-        if (!active) return;
-        setResults(res.items.slice(0, 8));
+      void fetchResults(trimmed).then((items) => {
+        if (!active || token !== searchTokenRef.current) return;
+        setResults(items);
         setHighlight(0);
-      }).catch(() => {
-        if (active) setResults([]);
       });
     }, 120);
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [query, selected]);
+  }, [query, selected, fetchResults]);
 
   // عرض سعر ووصف الفاتورة من FEFO قبل الحفظ
   useEffect(() => {
@@ -343,13 +349,24 @@ export function SalesWorkspace({ onClose }: Props) {
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowDown') {
                     e.preventDefault();
-                    setHighlight((i) => Math.min(i + 1, Math.max(0, results.length - 1)));
+                    setHighlight((i) => moveSearchHighlight(i, 1, results.length));
                   } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
-                    setHighlight((i) => Math.max(i - 1, 0));
-                  } else if (e.key === 'Enter' && results.length > 0) {
+                    setHighlight((i) => moveSearchHighlight(i, -1, results.length));
+                  } else if (e.key === 'Enter') {
                     e.preventDefault();
-                    selectItem(results[highlight] ?? results[0]);
+                    const action = resolveBarcodeEnterAction(query, results.length, highlight);
+                    if (action.kind === 'select') {
+                      selectItem(results[action.index]);
+                    } else {
+                      const token = ++searchTokenRef.current;
+                      console.info('[Mizan Pharma] POS barcode Enter: open search', { query: action.query });
+                      void fetchResults(action.query).then((items) => {
+                        if (token !== searchTokenRef.current) return;
+                        setResults(items);
+                        setHighlight(0);
+                      });
+                    }
                   }
                 }}
                 placeholder="امسح الباركود أو ابحث بالاسم / المادة / الكود / السعر (F2)"
@@ -363,6 +380,7 @@ export function SalesWorkspace({ onClose }: Props) {
                   <button
                     key={item.id}
                     type="button"
+                    ref={(el) => { if (index === highlight) el?.scrollIntoView?.({ block: 'nearest' }); }}
                     onMouseEnter={() => setHighlight(index)}
                     onClick={() => selectItem(item)}
                     className={`flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-right text-xs last:border-0 dark:border-slate-800 ${index === highlight ? 'bg-emerald-50 dark:bg-emerald-950' : ''}`}

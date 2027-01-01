@@ -158,3 +158,21 @@ export function allocateSaleFefo(
 export function nextSaleInvoiceNumber(maxId: number): string {
   return `SI-${String(Math.trunc(maxId) + 1).padStart(6, '0')}`;
 }
+
+export type BarcodeEnterAction =
+  | { kind: 'select'; index: number }
+  | { kind: 'search'; query: string };
+
+/** Enter في خانة الباركود: يختار النتيجة المميّزة، أو يفتح البحث فوراً عند عدم وجود نتائج */
+export function resolveBarcodeEnterAction(query: string, resultCount: number, highlight: number): BarcodeEnterAction {
+  if (resultCount > 0) {
+    return { kind: 'select', index: Math.min(Math.max(0, highlight), resultCount - 1) };
+  }
+  return { kind: 'search', query: query.trim() };
+}
+
+/** تحريك التحديد بالأسهم داخل قائمة نتائج البحث */
+export function moveSearchHighlight(current: number, delta: -1 | 1, count: number): number {
+  if (count <= 0) return 0;
+  return Math.min(Math.max(0, current + delta), count - 1);
+}

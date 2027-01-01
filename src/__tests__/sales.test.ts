@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { allocateSaleFefo, nextSaleInvoiceNumber, type AvailableBatch, type ItemForSale } from '../shared/sales';
+import {
+  allocateSaleFefo,
+  moveSearchHighlight,
+  nextSaleInvoiceNumber,
+  resolveBarcodeEnterAction,
+  type AvailableBatch,
+  type ItemForSale,
+} from '../shared/sales';
 
 const today = new Date('2027-01-01T10:00:00Z');
 
@@ -63,5 +70,28 @@ describe('sales FEFO allocation (task 9)', () => {
   it('generates sequential sale invoice numbers', () => {
     expect(nextSaleInvoiceNumber(0)).toBe('SI-000001');
     expect(nextSaleInvoiceNumber(41)).toBe('SI-000042');
+  });
+});
+
+describe('POS barcode Enter and arrow navigation (surgical change)', () => {
+  it('opens the search results immediately when Enter is pressed with an empty barcode field', () => {
+    expect(resolveBarcodeEnterAction('', 0, 0)).toEqual({ kind: 'search', query: '' });
+  });
+
+  it('searches immediately when a query exists but results have not arrived yet', () => {
+    expect(resolveBarcodeEnterAction('  باراسيتامول  ', 0, 0)).toEqual({ kind: 'search', query: 'باراسيتامول' });
+  });
+
+  it('selects the highlighted result when results are already shown', () => {
+    expect(resolveBarcodeEnterAction('', 5, 2)).toEqual({ kind: 'select', index: 2 });
+    expect(resolveBarcodeEnterAction('PAR', 3, 9)).toEqual({ kind: 'select', index: 2 });
+  });
+
+  it('moves highlight with arrow keys within bounds', () => {
+    expect(moveSearchHighlight(0, -1, 5)).toBe(0);
+    expect(moveSearchHighlight(0, 1, 5)).toBe(1);
+    expect(moveSearchHighlight(4, 1, 5)).toBe(4);
+    expect(moveSearchHighlight(2, -1, 5)).toBe(1);
+    expect(moveSearchHighlight(0, 1, 0)).toBe(0);
   });
 });
