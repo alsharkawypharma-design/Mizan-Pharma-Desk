@@ -142,9 +142,16 @@ function listShiftsForDay(db: DatabaseSync, day: BusinessDayRow): ShiftRow[] {
   return rows.map(mapShift);
 }
 
-/** تُستخدم لاحقاً في نقطة البيع: ممنوع البيع من غير شيفت مفتوح (README 5.8) */
+/** تُستخدم في نقطة البيع: ممنوع البيع من غير شيفت مفتوح (README 5.8) */
+export function getOpenShiftId(db: DatabaseSync): number | null {
+  const row = db.prepare(`SELECT id FROM shifts WHERE status = 'open' ORDER BY id DESC LIMIT 1`).get() as
+    | { id: number }
+    | undefined;
+  return row?.id ?? null;
+}
+
 export function hasOpenShift(db: DatabaseSync): boolean {
-  return getOpenShift(db) !== null;
+  return getOpenShiftId(db) !== null;
 }
 
 export function getShiftWorkspaceData(db: DatabaseSync): ShiftWorkspaceData {

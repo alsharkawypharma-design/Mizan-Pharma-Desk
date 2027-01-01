@@ -14,6 +14,7 @@ import type {
   ShiftActionResult,
   ShiftWorkspaceData,
 } from '../shared/shifts';
+import type { CashSaleResult, SaleQuoteResult, SaveCashSaleInput } from '../shared/sales';
 import { authenticate } from './database/auth';
 import { closeDatabase, getDatabase, getDatabaseStatus, initDatabase } from './database';
 import { importItemsFromRows } from './database/import';
@@ -34,6 +35,7 @@ import {
   getShiftWorkspaceData,
   openShift,
 } from './database/shifts';
+import { quoteCashSale, saveCashSale } from './database/sales';
 import type { PurchaseInvoiceInput, PurchaseListResult, SavePurchaseResult, SaveSupplierResult, SupplierInput } from '../shared/purchases';
 
 const devUrlArg = process.argv.find((arg) => arg.startsWith('--dev-url='));
@@ -227,6 +229,22 @@ function registerShiftHandlers(): void {
   });
 }
 
+function registerSaleHandlers(): void {
+  ipcMain.handle('sales:quote', (_event, input: unknown): SaleQuoteResult => {
+    const user = requireUser('sell');
+    if ('error' in user) return { ok: false, error: user.error, lines: [], subtotalPiasters: 0, warnings: [] };
+    if (!input || typeof input !== 'object') return { ok: false, error: 'بيانات الفاتورة غير صالحة', lines: [], subtotalPiasters: 0, warnings: [] };
+    return quoteCashSale(getDatabase(), input as SaveCashSaleInput);
+  });
+
+  ipcMain.handle('sales:save-cash', (_event, input: unknown): CashSaleResult => {
+    const user = requireUser('sell');
+    if ('error' in user) return { ok: false, error: user.error };
+    if (!input || typeof input !== 'object') return { ok: false, error: 'بيانات الفاتورة غير صالحة' };
+    return saveCashSale(getDatabase(), user, input as SaveCashSaleInput, os.hostname());
+  });
+}
+
 function registerImportHandlers(): void {
   ipcMain.handle('items:import-template', () => {
     const user = requireUser('editPriceOrStock');
@@ -374,6 +392,7 @@ app.whenReady().then(() => {
   registerPurchaseHandlers();
   registerInventoryHandlers();
   registerShiftHandlers();
+  registerSaleHandlers();
   registerWindowHandlers();
   createWindow();
 

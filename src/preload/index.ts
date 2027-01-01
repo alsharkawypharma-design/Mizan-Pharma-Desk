@@ -3,7 +3,8 @@ import type { Permission, LoginResult, AuthUser } from '../shared/permissions';
 import type { InventoryWorkspaceData, OpeningStockInput, SaveOpeningResult } from '../shared/inventory';
 import type { ImportResult } from '../shared/import';
 import type { ItemDetails, ItemInput, ItemSaveResult, ItemSearchResponse, ItemSummary, SearchMode } from '../shared/items';
-import type { InventoryApi, ItemsApi, PurchasesApi, ShiftsApi, WindowControls } from '../renderer/types';
+import type { InventoryApi, ItemsApi, PurchasesApi, SalesApi, ShiftsApi, WindowControls } from '../renderer/types';
+import type { CashSaleResult, SaleQuoteResult, SaveCashSaleInput } from '../shared/sales';
 import type {
   AddTreasuryInput,
   CloseDayResult,
@@ -70,9 +71,15 @@ const shifts: ShiftsApi = {
   closeDay: (): Promise<CloseDayResult> => ipcRenderer.invoke('shifts:close-day'),
 };
 
+const sales: SalesApi = {
+  quote: (input: SaveCashSaleInput): Promise<SaleQuoteResult> => ipcRenderer.invoke('sales:quote', input),
+  saveCash: (input: SaveCashSaleInput): Promise<CashSaleResult> => ipcRenderer.invoke('sales:save-cash', input),
+};
+
 contextBridge.exposeInMainWorld('mizanWindow', windowControls);
 contextBridge.exposeInMainWorld('mizanAuth', auth);
 contextBridge.exposeInMainWorld('mizanItems', items);
 contextBridge.exposeInMainWorld('mizanPurchases', purchases);
 contextBridge.exposeInMainWorld('mizanInventory', inventory);
 contextBridge.exposeInMainWorld('mizanShifts', shifts);
+contextBridge.exposeInMainWorld('mizanSales', sales);

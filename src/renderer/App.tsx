@@ -18,6 +18,7 @@ import { LoginOverlay } from './components/LoginOverlay';
 import { MenuBar } from './components/MenuBar';
 import { PharmacyBrandModal } from './components/PharmacyBrandModal';
 import { PurchasesWorkspace } from './components/PurchasesWorkspace';
+import { SalesWorkspace } from './components/SalesWorkspace';
 import { ShiftWorkspace } from './components/ShiftWorkspace';
 import { StatusBar } from './components/StatusBar';
 import { TitleBar } from './components/TitleBar';
@@ -38,6 +39,7 @@ export default function App() {
   const [purchasesOpen, setPurchasesOpen] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
   const [shiftTab, setShiftTab] = useState<'open' | 'handover' | 'day-close' | null>(null);
+  const [salesOpen, setSalesOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -77,6 +79,11 @@ export default function App() {
       setInventoryOpen(true);
       return;
     }
+    if (!denied && user && (action === 'pos.sales' || action === 'menu.sales')) {
+      setRequest(null);
+      setSalesOpen(true);
+      return;
+    }
     if (!denied && user && (action === 'shift.attendance' || action === 'shift.handover' || action === 'shift.dayClose')) {
       setRequest(null);
       setShiftTab(
@@ -93,6 +100,7 @@ export default function App() {
         action === 'open-purchases' || action === 'purchases.invoice' || action === 'menu.purchases'
         || action === 'open-inventory' || action === 'inventory.shortages' || action === 'menu.shortages'
         || action === 'shift.attendance' || action === 'shift.handover' || action === 'shift.dayClose'
+        || action === 'pos.sales' || action === 'menu.sales'
       )) {
         setRequest(null);
         setAuthReady(true);
@@ -156,6 +164,7 @@ export default function App() {
     setPurchasesOpen(false);
     setInventoryOpen(false);
     setShiftTab(null);
+    setSalesOpen(false);
   };
 
   const dateText = appConfig.pharmacy.date.trim() || formatDate(now);
@@ -233,6 +242,9 @@ export default function App() {
           initialTab={shiftTab}
           onClose={() => setShiftTab(null)}
         />
+      )}
+      {salesOpen && user && (
+        <SalesWorkspace onClose={() => setSalesOpen(false)} />
       )}
       {authReady && !user && window.mizanAuth && (
         <LoginOverlay app={appConfig.app} onLogin={handleLogin} />

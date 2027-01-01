@@ -10,6 +10,7 @@ import type {
   ShiftActionResult,
   ShiftWorkspaceData,
 } from '../shared/shifts';
+import type { CashSaleResult, SaleQuoteResult, SaveCashSaleInput } from '../shared/sales';
 import type {
   PurchaseInvoiceInput,
   PurchaseListResult,
@@ -125,6 +126,11 @@ export interface ShiftsApi {
   addTreasury: (input: AddTreasuryInput) => Promise<ShiftActionResult>;
   close: (input: CloseShiftInput) => Promise<ShiftActionResult>;
   closeDay: () => Promise<CloseDayResult>;
+}
+
+export interface SalesApi {
+  quote: (input: SaveCashSaleInput) => Promise<SaleQuoteResult>;
+  saveCash: (input: SaveCashSaleInput) => Promise<CashSaleResult>;
 }
 
 export interface WindowControls {
