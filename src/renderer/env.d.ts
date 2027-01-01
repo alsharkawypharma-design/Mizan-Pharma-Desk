@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { AuthApi, InventoryApi, ItemsApi, PurchasesApi, WindowControls } from './types';
+import type { AuthApi, InventoryApi, ItemsApi, PurchasesApi, ShiftsApi, WindowControls } from './types';
 
 declare global {
   interface Window {
@@ -8,6 +8,7 @@ declare global {
     mizanItems?: ItemsApi;
     mizanPurchases?: PurchasesApi;
     mizanInventory?: InventoryApi;
+    mizanShifts?: ShiftsApi;
   }
 }
 

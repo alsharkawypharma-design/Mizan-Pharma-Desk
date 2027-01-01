@@ -18,6 +18,7 @@ import { LoginOverlay } from './components/LoginOverlay';
 import { MenuBar } from './components/MenuBar';
 import { PharmacyBrandModal } from './components/PharmacyBrandModal';
 import { PurchasesWorkspace } from './components/PurchasesWorkspace';
+import { ShiftWorkspace } from './components/ShiftWorkspace';
 import { StatusBar } from './components/StatusBar';
 import { TitleBar } from './components/TitleBar';
 import { appConfig } from './lib/config';
@@ -36,6 +37,7 @@ export default function App() {
   const [itemsOpen, setItemsOpen] = useState(false);
   const [purchasesOpen, setPurchasesOpen] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [shiftTab, setShiftTab] = useState<'open' | 'handover' | 'day-close' | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -75,6 +77,13 @@ export default function App() {
       setInventoryOpen(true);
       return;
     }
+    if (!denied && user && (action === 'shift.attendance' || action === 'shift.handover' || action === 'shift.dayClose')) {
+      setRequest(null);
+      setShiftTab(
+        action === 'shift.handover' ? 'handover' : action === 'shift.dayClose' ? 'day-close' : 'open',
+      );
+      return;
+    }
     setRequest({ label, action, denied });
   }, [user]);
 
@@ -83,6 +92,7 @@ export default function App() {
       if (!user && (
         action === 'open-purchases' || action === 'purchases.invoice' || action === 'menu.purchases'
         || action === 'open-inventory' || action === 'inventory.shortages' || action === 'menu.shortages'
+        || action === 'shift.attendance' || action === 'shift.handover' || action === 'shift.dayClose'
       )) {
         setRequest(null);
         setAuthReady(true);
@@ -145,6 +155,7 @@ export default function App() {
     setItemsOpen(false);
     setPurchasesOpen(false);
     setInventoryOpen(false);
+    setShiftTab(null);
   };
 
   const dateText = appConfig.pharmacy.date.trim() || formatDate(now);
@@ -215,6 +226,12 @@ export default function App() {
         <InventoryWorkspace
           canEditOpening={hasPermission(user.role, 'editPriceOrStock')}
           onClose={() => setInventoryOpen(false)}
+        />
+      )}
+      {shiftTab && user && (
+        <ShiftWorkspace
+          initialTab={shiftTab}
+          onClose={() => setShiftTab(null)}
         />
       )}
       {authReady && !user && window.mizanAuth && (

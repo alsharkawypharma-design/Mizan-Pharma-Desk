@@ -6,6 +6,14 @@ import type { ImportResult } from '../shared/import';
 import type { InventoryWorkspaceData, OpeningStockInput, SaveOpeningResult } from '../shared/inventory';
 import type { ItemInput, ItemSaveResult, ItemSearchResponse, ItemDetails, ItemSummary, SearchMode } from '../shared/items';
 import { hasPermission, type AuthUser, type Permission } from '../shared/permissions';
+import type {
+  AddTreasuryInput,
+  CloseDayResult,
+  CloseShiftInput,
+  OpenShiftInput,
+  ShiftActionResult,
+  ShiftWorkspaceData,
+} from '../shared/shifts';
 import { authenticate } from './database/auth';
 import { closeDatabase, getDatabase, getDatabaseStatus, initDatabase } from './database';
 import { importItemsFromRows } from './database/import';
@@ -19,6 +27,13 @@ import {
   setItemDisabled,
 } from './database/items';
 import { getPurchaseWorkspaceData, savePurchaseInvoice, saveSupplier } from './database/purchases';
+import {
+  addTreasuryMovement,
+  closeBusinessDay,
+  closeShift,
+  getShiftWorkspaceData,
+  openShift,
+} from './database/shifts';
 import type { PurchaseInvoiceInput, PurchaseListResult, SavePurchaseResult, SaveSupplierResult, SupplierInput } from '../shared/purchases';
 
 const devUrlArg = process.argv.find((arg) => arg.startsWith('--dev-url='));
@@ -177,6 +192,41 @@ function registerInventoryHandlers(): void {
   });
 }
 
+function registerShiftHandlers(): void {
+  ipcMain.handle('shifts:workspace', (): ShiftWorkspaceData => {
+    const user = requireUser('shift');
+    if ('error' in user) throw new Error(user.error);
+    return getShiftWorkspaceData(getDatabase());
+  });
+
+  ipcMain.handle('shifts:open', (_event, input: unknown): ShiftActionResult => {
+    const user = requireUser('shift');
+    if ('error' in user) return { ok: false, error: user.error };
+    if (!input || typeof input !== 'object') return { ok: false, error: 'بيانات فتح الشيفت غير صالحة' };
+    return openShift(getDatabase(), user, input as OpenShiftInput, os.hostname());
+  });
+
+  ipcMain.handle('shifts:add-treasury', (_event, input: unknown): ShiftActionResult => {
+    const user = requireUser('shift');
+    if ('error' in user) return { ok: false, error: user.error };
+    if (!input || typeof input !== 'object') return { ok: false, error: 'بيانات حركة الخزنة غير صالحة' };
+    return addTreasuryMovement(getDatabase(), user, input as AddTreasuryInput, os.hostname());
+  });
+
+  ipcMain.handle('shifts:close', (_event, input: unknown): ShiftActionResult => {
+    const user = requireUser('shift');
+    if ('error' in user) return { ok: false, error: user.error };
+    if (!input || typeof input !== 'object') return { ok: false, error: 'بيانات تسليم الشيفت غير صالحة' };
+    return closeShift(getDatabase(), user, input as CloseShiftInput, os.hostname());
+  });
+
+  ipcMain.handle('shifts:close-day', (): CloseDayResult => {
+    const user = requireUser('shift');
+    if ('error' in user) return { ok: false, error: user.error };
+    return closeBusinessDay(getDatabase(), user, os.hostname());
+  });
+}
+
 function registerImportHandlers(): void {
   ipcMain.handle('items:import-template', () => {
     const user = requireUser('editPriceOrStock');
@@ -323,6 +373,7 @@ app.whenReady().then(() => {
   registerImportHandlers();
   registerPurchaseHandlers();
   registerInventoryHandlers();
+  registerShiftHandlers();
   registerWindowHandlers();
   createWindow();
 

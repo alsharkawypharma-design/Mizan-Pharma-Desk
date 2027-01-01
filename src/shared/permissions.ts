@@ -81,6 +81,8 @@ export const MENU_REQUIRED_PERMISSION: Record<string, Permission> = {
 
 export const GRID_REQUIRED_PERMISSION: Record<string, Permission> = {
   purchases: 'purchase',
+  attendance: 'shift',
+  'shift-handover': 'shift',
   'day-close': 'shift',
 };
 

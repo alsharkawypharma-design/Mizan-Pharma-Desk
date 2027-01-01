@@ -3,7 +3,15 @@ import type { Permission, LoginResult, AuthUser } from '../shared/permissions';
 import type { InventoryWorkspaceData, OpeningStockInput, SaveOpeningResult } from '../shared/inventory';
 import type { ImportResult } from '../shared/import';
 import type { ItemDetails, ItemInput, ItemSaveResult, ItemSearchResponse, ItemSummary, SearchMode } from '../shared/items';
-import type { InventoryApi, ItemsApi, PurchasesApi, WindowControls } from '../renderer/types';
+import type { InventoryApi, ItemsApi, PurchasesApi, ShiftsApi, WindowControls } from '../renderer/types';
+import type {
+  AddTreasuryInput,
+  CloseDayResult,
+  CloseShiftInput,
+  OpenShiftInput,
+  ShiftActionResult,
+  ShiftWorkspaceData,
+} from '../shared/shifts';
 import type { PurchaseInvoiceInput, PurchaseListResult, SavePurchaseResult, SaveSupplierResult, SupplierInput } from '../shared/purchases';
 
 const windowControls: WindowControls = {
@@ -53,8 +61,18 @@ const inventory: InventoryApi = {
     ipcRenderer.invoke('inventory:save-opening', input),
 };
 
+const shifts: ShiftsApi = {
+  workspace: (): Promise<ShiftWorkspaceData> => ipcRenderer.invoke('shifts:workspace'),
+  open: (input: OpenShiftInput): Promise<ShiftActionResult> => ipcRenderer.invoke('shifts:open', input),
+  addTreasury: (input: AddTreasuryInput): Promise<ShiftActionResult> =>
+    ipcRenderer.invoke('shifts:add-treasury', input),
+  close: (input: CloseShiftInput): Promise<ShiftActionResult> => ipcRenderer.invoke('shifts:close', input),
+  closeDay: (): Promise<CloseDayResult> => ipcRenderer.invoke('shifts:close-day'),
+};
+
 contextBridge.exposeInMainWorld('mizanWindow', windowControls);
 contextBridge.exposeInMainWorld('mizanAuth', auth);
 contextBridge.exposeInMainWorld('mizanItems', items);
 contextBridge.exposeInMainWorld('mizanPurchases', purchases);
 contextBridge.exposeInMainWorld('mizanInventory', inventory);
+contextBridge.exposeInMainWorld('mizanShifts', shifts);

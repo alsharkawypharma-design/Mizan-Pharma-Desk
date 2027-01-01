@@ -3,6 +3,14 @@ import type { InventoryWorkspaceData, OpeningStockInput, SaveOpeningResult } fro
 import type { ItemDetails, ItemInput, ItemSaveResult, ItemSearchResponse, ItemSummary, SearchMode } from '../shared/items';
 import type { AuthUser, LoginResult, Permission } from '../shared/permissions';
 import type {
+  AddTreasuryInput,
+  CloseDayResult,
+  CloseShiftInput,
+  OpenShiftInput,
+  ShiftActionResult,
+  ShiftWorkspaceData,
+} from '../shared/shifts';
+import type {
   PurchaseInvoiceInput,
   PurchaseListResult,
   SavePurchaseResult,
@@ -109,6 +117,14 @@ export interface PurchasesApi {
 export interface InventoryApi {
   list: () => Promise<InventoryWorkspaceData>;
   saveOpening: (input: OpeningStockInput) => Promise<SaveOpeningResult>;
+}
+
+export interface ShiftsApi {
+  workspace: () => Promise<ShiftWorkspaceData>;
+  open: (input: OpenShiftInput) => Promise<ShiftActionResult>;
+  addTreasury: (input: AddTreasuryInput) => Promise<ShiftActionResult>;
+  close: (input: CloseShiftInput) => Promise<ShiftActionResult>;
+  closeDay: () => Promise<CloseDayResult>;
 }
 
 export interface WindowControls {
